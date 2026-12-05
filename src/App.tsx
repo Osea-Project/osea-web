@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Check, ChevronRight, Info, Play, Plus, RefreshCw, Search, Square, X } from "lucide-react";
 import logo from "./assets/osea-logo.svg";
 import {
@@ -7,6 +7,8 @@ import {
 } from "./data/virtual-machines";
 
 type StatusFilter = "all" | VirtualMachineStatus;
+
+const NOTICE_DURATION_MS = 3500;
 
 const statusLabels: Record<VirtualMachineStatus, string> = {
   running: "En cours d’exécution",
@@ -28,6 +30,7 @@ function App() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [notice, setNotice] = useState("");
   const [isInfoVisible, setIsInfoVisible] = useState(true);
+  const noticeTimeoutRef = useRef<number | undefined>(undefined);
 
   const visibleMachines = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -51,8 +54,10 @@ function App() {
     visibleMachines.every((machine) => selectedIds.includes(machine.id));
 
   function show(message: string) {
+    // Clear the previous timer, otherwise it closes the new notice too early.
+    window.clearTimeout(noticeTimeoutRef.current);
     setNotice(message);
-    window.setTimeout(() => setNotice(""), 3500);
+    noticeTimeoutRef.current = window.setTimeout(() => setNotice(""), NOTICE_DURATION_MS);
   }
 
   function applyPower(from: VirtualMachineStatus, to: VirtualMachineStatus) {
