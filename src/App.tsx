@@ -7,8 +7,11 @@ import {
 } from "./data/virtual-machines";
 
 type StatusFilter = "all" | VirtualMachineStatus;
+type UsageLevel = "normal" | "medium" | "high";
 
 const NOTICE_DURATION_MS = 3500;
+const HIGH_USAGE_PERCENT = 80;
+const MEDIUM_USAGE_PERCENT = 60;
 
 const statusLabels: Record<VirtualMachineStatus, string> = {
   running: "En cours d’exécution",
@@ -42,7 +45,7 @@ function App() {
     );
   }, [machines, search, statusFilter]);
 
-  const count = (status: VirtualMachineStatus) =>
+  const countByStatus = (status: VirtualMachineStatus) =>
     machines.filter((machine) => machine.status === status).length;
   // Only visible machines count as selected: a VM hidden by the filter keeps its
   // selection but is ignored by the actions until it is shown again.
@@ -148,9 +151,9 @@ function App() {
 
           <div className="stats" aria-label="Résumé de l’inventaire">
             <Stat label="Total" value={machines.length} />
-            <Stat label="En cours d’exécution" value={count("running")} tone="running" />
-            <Stat label="Arrêtées" value={count("stopped")} tone="stopped" />
-            <Stat label="Inconnues" value={count("unknown")} tone="unknown" />
+            <Stat label="En cours d’exécution" value={countByStatus("running")} tone="running" />
+            <Stat label="Arrêtées" value={countByStatus("stopped")} tone="stopped" />
+            <Stat label="Inconnues" value={countByStatus("unknown")} tone="unknown" />
           </div>
 
           <div className="panel">
@@ -291,11 +294,17 @@ function Stat({ label, value, tone }: { label: string; value: number; tone?: str
   );
 }
 
+function getUsageLevel(value: number): UsageLevel {
+  if (value >= HIGH_USAGE_PERCENT) return "high";
+  if (value >= MEDIUM_USAGE_PERCENT) return "medium";
+  return "normal";
+}
+
 function Meter({ value }: { value: number | null }) {
   if (value === null) {
     return <td className="meter-empty">—</td>;
   }
-  const level = value >= 80 ? "high" : value >= 60 ? "medium" : "normal";
+  const level = getUsageLevel(value);
   return (
     <td>
       <div className="meter" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={value}>
