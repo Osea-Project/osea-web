@@ -41,7 +41,9 @@ function App() {
 
   const count = (status: VirtualMachineStatus) =>
     machines.filter((machine) => machine.status === status).length;
-  const selected = machines.filter((machine) => selectedIds.includes(machine.id));
+  // Only visible machines count as selected: a VM hidden by the filter keeps its
+  // selection but is ignored by the actions until it is shown again.
+  const selected = visibleMachines.filter((machine) => selectedIds.includes(machine.id));
   const canStart = selected.some((machine) => machine.status === "stopped");
   const canStop = selected.some((machine) => machine.status === "running");
   const allVisibleSelected =
