@@ -251,9 +251,18 @@ function App() {
                       <td className="num">{machine.cpuCores}</td>
                       <td className="num">{machine.memoryGiB} Go</td>
                       <td className="num">{machine.diskGiB} Go</td>
-                      <Meter value={machine.status === "running" ? machine.cpuUsagePercent : null} />
-                      <Meter value={machine.status === "running" ? machine.memoryUsagePercent : null} />
-                      <Meter value={machine.status === "running" ? machine.diskUsagePercent : null} />
+                      <Meter
+                        label="Utilisation CPU"
+                        value={machine.status === "running" ? machine.cpuUsagePercent : null}
+                      />
+                      <Meter
+                        label="Utilisation RAM"
+                        value={machine.status === "running" ? machine.memoryUsagePercent : null}
+                      />
+                      <Meter
+                        label="Utilisation disque"
+                        value={machine.status === "running" ? machine.diskUsagePercent : null}
+                      />
                     </tr>
                   ))}
                 </tbody>
@@ -300,14 +309,21 @@ function getUsageLevel(value: number): UsageLevel {
   return "normal";
 }
 
-function Meter({ value }: { value: number | null }) {
+function Meter({ value, label }: { value: number | null; label: string }) {
   if (value === null) {
     return <td className="meter-empty">—</td>;
   }
   const level = getUsageLevel(value);
   return (
     <td>
-      <div className="meter" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={value}>
+      <div
+        className="meter"
+        role="meter"
+        aria-label={label}
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={value}
+      >
         <span className="track">
           <span className={`fill ${level}`} style={{ width: `${value}%` }} />
         </span>
